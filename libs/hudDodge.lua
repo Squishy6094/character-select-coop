@@ -273,9 +273,8 @@ _G.djui_hud_render_rect = function (x, y, w, h)
 end
 
 _G.djui_hud_print_text = function (message, x, y, scaleX, scaleY)
-    scaleY = scaleY or scaleX
     local msgW, msgH = djui_hud_measure_text(message)
-    add_hitbox(x, y, msgW*scaleX, msgH*scaleY)
+    add_hitbox(x, y, msgW*scaleX, msgH*(scaleY or scaleX))
     og_djui_hud_print_text(message, x, y, scaleX, scaleY)
 end
 

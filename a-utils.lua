@@ -171,8 +171,8 @@ end
 
 -- Failsafe printing nil text
 local djui_hud_print_text_original = djui_hud_print_text
-function djui_hud_print_text(string, x, y, scale)
-    djui_hud_print_text_original(tostring(string), x, y, scale)
+function djui_hud_print_text(string, x, y, scaleX, scaleY)
+    djui_hud_print_text_original(tostring(string), x, y, scaleX, scaleY)
 end
 
 local string_sub = string.sub
@@ -664,10 +664,11 @@ function djui_get_interpolation(index, backUpX, backUpY, backUpWidth, backUpHeig
     return interpTable[index] or {x = backUpX or 0, y = backUpY or 0, width = backUpWidth or 0, height = backUpHeight or 0}
 end
 
-function djui_hud_print_text_auto_interpolated(index, message, x, y, scale)
-    local interp = djui_get_interpolation(index, x, y, scale, nil)
-    djui_hud_print_text_interpolated(message, interp.x, interp.y, interp.width, x, y, scale)
-    djui_set_interpolation(index, x, y, scale, nil)
+function djui_hud_print_text_auto_interpolated(index, message, x, y, scaleX, scaleY)
+    scaleY = scaleY or scaleX
+    local interp = djui_get_interpolation(index, x, y, scaleX, scaleY)
+    djui_hud_print_text_interpolated(message, interp.x, interp.y, interp.width, interp.height, x, y, scaleX, scaleY)
+    djui_set_interpolation(index, x, y, scaleX, scaleY)
 end
 
 function djui_hud_render_texture_auto_interpolated(index, texture, x, y, width, height)

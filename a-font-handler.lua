@@ -151,26 +151,31 @@ end
 ---@param message string
 ---@param x number
 ---@param y number
----@param scale number
+---@param scaleX number
+---@param scaleY number?
 ---@return nil
-function djui_hud_print_text(message, x, y, scale)
+function djui_hud_print_text(message, x, y, scaleX, scaleY)
     if customFont then
+        if not scaleY then
+            scaleY = scaleX
+        end
         if message == nil or message == "" then return end
         local message = string_to_table(message)
         local currFont = fontTable[customFontType]
         y = y + currFont.offset
-        scale = scale*currFont.scale
+        scaleX = scaleX*currFont.scale
+        scaleY = scaleY*currFont.scale
         for i = 1, #message do
             local letter = message[i]
             if letter and letter ~= " " then
                 if currFont.info[letter] == nil then
                     letter = currFont.backup
                 end
-                local scaleWidth = scale*(currFont.info[letter].height/currFont.info[letter].width)
+                local scaleWidth = scaleX*(currFont.info[letter].height/currFont.info[letter].width)
                 djui_hud_render_texture_tile(currFont.spritesheet,
-                x + ((currFont.info[letter].xoffset or 0)*scale) + math.random(-textShake*100, textShake*100)*0.01 + math.sin((HudAnimTimer+i*2)*textWaveSpeed*0.1)*textWaveX,
-                y + ((currFont.info[letter].yoffset or 0)*scale) + math.random(-textShake*100, textShake*100)*0.01 + math.cos((HudAnimTimer+i*2)*textWaveSpeed*0.1)*textWaveY,
-                scaleWidth, scale,
+                x + ((currFont.info[letter].xoffset or 0)*scaleX) + math.random(-textShake*100, textShake*100)*0.01 + math.sin((HudAnimTimer+i*2)*textWaveSpeed*0.1)*textWaveX,
+                y + ((currFont.info[letter].yoffset or 0)*scaleY) + math.random(-textShake*100, textShake*100)*0.01 + math.cos((HudAnimTimer+i*2)*textWaveSpeed*0.1)*textWaveY,
+                scaleWidth, scaleY,
                 currFont.info[letter].x,
                 currFont.info[letter].y,
                 currFont.info[letter].width,
@@ -178,47 +183,59 @@ function djui_hud_print_text(message, x, y, scale)
             else
                 letter = currFont.backup
             end
-            x = x + (currFont.info[letter].width + currFont.spacing)*scale
+            x = x + (currFont.info[letter].width + currFont.spacing)*scaleX
         end
     else
-        djui_classic_hud_print_text(message, x, y, scale)
+        djui_classic_hud_print_text(message, x, y, scaleX, scaleY)
     end
 end
 
 ---@param message string
 ---@param prevX number
 ---@param prevY number
----@param prevScale number
+---@param prevScaleX number
+---@param prevScaleY number
 ---@param x number
 ---@param y number
----@param scale number
+---@param scaleX number
+---@param scaleY number
 ---@return nil
 -- Custom Fonts do not currently support Interpolation due to lack of RESOLUTION_N64 support
-function djui_hud_print_text_interpolated(message, prevX, prevY, prevScale, x, y, scale)
+function djui_hud_print_text_interpolated(message, prevX, prevY, prevScaleX, prevScaleY, x, y, scaleX, scaleY)
     if customFont then
+        if not scaleX and not scaleY then
+            scaleX = y
+            scaleY = scaleX
+            y = x
+            x = prevScaleY
+            prevScaleY = prevScaleX
+        end
         if message == nil or message == "" then return end
         local message = string_to_table(message)
         local currFont = fontTable[customFontType]
         prevY = prevY + currFont.offset
         y = y + currFont.offset
-        scale = scale*currFont.scale
+        prevScaleX = prevScaleX*currFont.scale
+        prevScaleY = prevScaleY*currFont.scale
+        scaleX = scaleX*currFont.scale
+        scaleY = scaleX*currFont.scale
         for i = 1, #message do
             local letter = message[i]
             if letter and letter ~= " " then
                 if currFont.info[letter] == nil then
                     letter = currFont.backup
                 end
-                local prevScaleWidth = prevScale*(currFont.info[letter].height/currFont.info[letter].width)
-                local scaleWidth = scale*(currFont.info[letter].height/currFont.info[letter].width)
-                local xOffset = ((currFont.info[letter].xoffset or 0)*scale) + math.random(-textShake*100, textShake*100)*0.01 + math.sin((HudAnimTimer+i*2)*textWaveSpeed*0.1)*textWaveX
-                local yOffset = ((currFont.info[letter].yoffset or 0)*scale) + math.random(-textShake*100, textShake*100)*0.01 + math.cos((HudAnimTimer+i*2)*textWaveSpeed*0.1)*textWaveY 
+                local prevScaleWidth = prevScaleX*(currFont.info[letter].height/currFont.info[letter].width)
+                local scaleWidth = scaleX*(currFont.info[letter].height/currFont.info[letter].width)
+                local xOffset = ((currFont.info[letter].xoffset or 0)*scaleX) + math.random(-textShake*100, textShake*100)*0.01 + math.sin((HudAnimTimer+i*2)*textWaveSpeed*0.1)*textWaveX
+                local yOffset = ((currFont.info[letter].yoffset or 0)*scaleY) + math.random(-textShake*100, textShake*100)*0.01 + math.cos((HudAnimTimer+i*2)*textWaveSpeed*0.1)*textWaveY 
                 djui_hud_render_texture_tile_interpolated(currFont.spritesheet,
                 prevX + xOffset,
                 prevY + yOffset,
-                prevScaleWidth, prevScale,
+                prevScaleWidth, prevScaleY,
                 x + xOffset,
                 y + yOffset,
-                scaleWidth, scale,
+                scaleWidth, scaleY,
                 currFont.info[letter].x,
                 currFont.info[letter].y,
                 currFont.info[letter].width,
@@ -226,23 +243,24 @@ function djui_hud_print_text_interpolated(message, prevX, prevY, prevScale, x, y
             else
                 letter = currFont.backup
             end
-            x = x + (currFont.info[letter].width + currFont.spacing)*scale
-            prevX = prevX + (currFont.info[letter].width + currFont.spacing)*prevScale
+            x = x + (currFont.info[letter].width + currFont.spacing)*scaleX
+            prevX = prevX + (currFont.info[letter].width + currFont.spacing)*prevScaleX
         end
     else
-        djui_classic_hud_print_text_interpolated(message, prevX, prevY, prevScale, x, y, scale)
+        djui_classic_hud_print_text_interpolated(message, prevX, prevY, prevScaleX, prevScaleY, x, y, scaleX, scaleY)
     end
 end
 
 ---@param message string
----@return number
+---@return number, number
 function djui_hud_measure_text(message)
     if customFont then
         if message == nil or message == "" then return end
         local message = string_to_table(message)
         local currFont = fontTable[customFontType]
-        local scale = 1
+        local scale = currFont.scale
         local x = 0
+        local y = 0
         for i = 1, #message do
             local letter = message[i]
             if letter and letter ~= " " then
@@ -253,8 +271,9 @@ function djui_hud_measure_text(message)
                 letter = currFont.backup
             end
             x = x + (currFont.info[letter].width + currFont.spacing)*scale
+            y = math.max(y, currFont.info[letter].height*scale)
         end
-        return x
+        return x, y
     else
         return djui_classic_hud_measure_text(message)
     end
@@ -349,4 +368,4 @@ fontdataCharacteristic = {
     
 }
 
-FONT_CHARACTERISTIC = djui_hud_add_font(get_texture_info("char_select_font_characteristic"), fontdataCharacteristic, -5, 0, "X", 1)
+FONT_CHARACTERISTIC = djui_hud_add_font(get_texture_info("char_select_font_characteristic"), fontdataCharacteristic, -5, 0, "X", 0.5)
