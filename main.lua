@@ -1643,12 +1643,12 @@ local function on_hud_render()
 
         djui_hud_set_font(FONT_CHARACTERISTIC)
         local charName = string.upper(characterTable[currChar].nickname)
-        local nameScale = math.min(width*0.23/djui_hud_measure_text(charName), 1)
+        local nameScale = math.min(width*0.23/(djui_hud_measure_text(charName)), 2)
         local charCreator = string.upper(characterTable[currChar][characterTable[currChar].currAlt].credit)
-        local creatorScale = math.min(width*0.23/djui_hud_measure_text(charCreator), 0.4)
+        local creatorScale = math.min(width*0.23/(djui_hud_measure_text(charCreator)), 0.8)
         djui_hud_set_color(menuColorHalf.r, menuColorHalf.g, menuColorHalf.b, 255)
-        djui_hud_print_text_auto_interpolated("topName", charName, width*0.85 - djui_hud_measure_text(charName)*0.5*nameScale - 2 + menuOffsetX*0.3, 21 - 16*nameScale + menuOffsetY*0.3, nameScale)
-        djui_hud_print_text_auto_interpolated("topCreator", charCreator, width*0.85 - djui_hud_measure_text(charCreator)*0.5*creatorScale - 2 + menuOffsetX*0.2, 42 - 16*creatorScale + menuOffsetY*0.2, creatorScale)
+        djui_hud_print_text_auto_interpolated("topName", charName, width*0.85 - djui_hud_measure_text(charName)*0.5*nameScale - 2 + menuOffsetX*0.3, 21 - 8*nameScale + menuOffsetY*0.3, nameScale, nameScale)
+        djui_hud_print_text_auto_interpolated("topCreator", charCreator, width*0.85 - djui_hud_measure_text(charCreator)*0.5*creatorScale - 2 + menuOffsetX*0.2, 42 - 8*creatorScale + menuOffsetY*0.2, creatorScale, creatorScale)
 
         -- Palette Selection
         if not characterTableRender[currCharRender] then

@@ -202,14 +202,14 @@ end
 ---@return nil
 -- Custom Fonts do not currently support Interpolation due to lack of RESOLUTION_N64 support
 function djui_hud_print_text_interpolated(message, prevX, prevY, prevScaleX, prevScaleY, x, y, scaleX, scaleY)
+    if not scaleX and not scaleY then
+        scaleX = y
+        scaleY = scaleX
+        y = x
+        x = prevScaleY
+        prevScaleY = prevScaleX
+    end
     if customFont then
-        if not scaleX and not scaleY then
-            scaleX = y
-            scaleY = scaleX
-            y = x
-            x = prevScaleY
-            prevScaleY = prevScaleX
-        end
         if message == nil or message == "" then return end
         local message = string_to_table(message)
         local currFont = fontTable[customFontType]
@@ -218,7 +218,7 @@ function djui_hud_print_text_interpolated(message, prevX, prevY, prevScaleX, pre
         prevScaleX = prevScaleX*currFont.scale
         prevScaleY = prevScaleY*currFont.scale
         scaleX = scaleX*currFont.scale
-        scaleY = scaleX*currFont.scale
+        scaleY = scaleY*currFont.scale
         for i = 1, #message do
             local letter = message[i]
             if letter and letter ~= " " then
