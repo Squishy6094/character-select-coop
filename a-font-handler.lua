@@ -155,10 +155,10 @@ end
 ---@param scaleY number?
 ---@return nil
 function djui_hud_print_text(message, x, y, scaleX, scaleY)
+    if not scaleY then
+        scaleY = scaleX
+    end
     if customFont then
-        if not scaleY then
-            scaleY = scaleX
-        end
         if message == nil or message == "" then return end
         local message = string_to_table(message)
         local currFont = fontTable[customFontType]
