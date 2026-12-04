@@ -187,6 +187,30 @@ local function character_edit_costume(charNum, charAlt, name, description, credi
         healthMeter = tableCache.healthMeter,
     } or nil
 
+
+    -- Try to get same palette
+    local prevPaletteName = ""
+    if gGlobalSyncTable.charSelectRestrictPalettes == 0 then
+        local prevPaletteTable = characterColorPresets[gCSPlayers[0].modelId] and characterColorPresets[gCSPlayers[0].modelId] or {currPalette = 0}
+        if #prevPaletteTable > 0 and prevPaletteTable.currPalette > 0 then
+            prevPaletteName = prevPaletteTable[prevPaletteTable.currPalette].name
+        end
+        local nextModel = characterTable[charNum][charAlt].model
+        local nextPaletteTable = characterColorPresets[nextModel] and characterColorPresets[nextModel] or {currPalette = 0}
+        if #nextPaletteTable > 0 then
+            if prevPaletteTable.currPalette > 0 then
+                for i = 1, #nextPaletteTable do
+                    if nextPaletteTable[i].name == prevPaletteName then
+                        nextPaletteTable.currPalette = i
+                        break
+                    end
+                end
+            else
+                nextPaletteTable.currPalette = 0
+            end
+        end
+    end
+
     if modelInfo and characterColorPresets[modelInfo] and tableCache.model and characterColorPresets[tableCache.model] and #characterColorPresets[modelInfo] == #characterColorPresets[tableCache.model] then
         characterColorPresets[modelInfo].currPalette = characterColorPresets[tableCache.model].currPalette
     end
