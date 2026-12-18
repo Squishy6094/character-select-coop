@@ -334,7 +334,7 @@ end
 function update_preset_palette(np)
     local p = gCSPlayers[np.localIndex]
     local modelId = p.modelId
-    if np.connected and gCSPlayers[0].presetPalette > 0 and characterColorPresets[modelId] and gGlobalSyncTable.charSelectRestrictPalettes == 0 then
+    if np.connected and p.presetPalette > 0 and characterColorPresets[modelId] and gGlobalSyncTable.charSelectRestrictPalettes == 0 then
         network_player_set_full_override_palette(np, characterColorPresets[modelId][p.presetPalette])
     end
 end
